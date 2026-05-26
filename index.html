@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine? 💖</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            width: 100%;
+            border: 2px solid #ffb3c6;
+            transition: all 0.3s ease;
+        }
+
+        .gif-container img {
+            max-width: 200px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #fb6f92;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            position: relative;
+            min-height: 60px;
+        }
+
+        .btn {
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+            z-index: 2;
+        }
+
+        #yesBtn:hover {
+            background-color: #ff758f;
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background-color: #a2a2a2;
+            color: white;
+            position: absolute; /* Needed for the runaway effect */
+            transition: left 0.1s ease, top 0.1s ease;
+        }
+
+        /* Success screen changes */
+        .celebrate h1 {
+            color: #ff4d6d;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="card">
+        <div class="gif-container">
+            <img id="mainGif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM290M3RxcW9oZXN4bW91ZXg0N2swb3M0OG9wZ3N5ZzY5cnp0ZXF3ZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif" alt="Cute bear asking">
+        </div>
+        <h1 id="question">Will you make me the happiest person and go out with me? 🌹</h1>
+        
+        <div class="buttons" id="btnGroup">
+            <button class="btn" id="yesBtn">Yes!</button>
+            <button class="btn" id="noBtn">No</button>
+        </div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const btnGroup = document.getElementById('btnGroup');
+        const question = document.getElementById('question');
+        const mainGif = document.getElementById('mainGif');
+        const card = document.getElementById('card');
+
+        // Set initial positions for absolute mapping of No button
+        function resetNoButton() {
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = 'calc(50% + 20px)';
+            noBtn.style.top = '0px';
+        }
+        window.onload = resetNoButton;
+
+        // Function to move the "No" button randomly within bounds
+        function moveNoButton() {
+            // Get boundaries of the button group container so it doesn't fly off screen completely
+            const containerRect = card.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            // Calculate safe boundaries relative to the container
+            const maxX = containerRect.width - btnRect.width - 20;
+            const maxY = containerRect.height - btnRect.height - 20;
+
+            // Generate random coordinates inside the card container
+            // (Offseting by container padding to keep it centering-ish)
+            const randomX = Math.floor(Math.random() * maxX) - (containerRect.width/4);
+            const randomY = Math.floor(Math.random() * maxY) - (containerRect.height/3);
+
+            noBtn.style.left = ${randomX}px;
+            noBtn.style.top = ${randomY}px;
+        }
+
+        // Run away on mouse hover (Desktop)
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        
+        // Run away on tap/touch (Mobile)
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevents accidental click triggering on touch devices
+            moveNoButton();
+        });
+
+        // What happens when they click "Yes"
+        yesBtn.addEventListener('click', () => {
+            // 1. Trigger Confetti Explosion
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+
+            // Continuous hearts confetti for a few seconds
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // 2. Update Content to Success State
+            question.innerHTML = "Yay! See you on our date! ❤️";
+            mainGif.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW9pM3Nid3A0dG96NXp3dG9tc201M3Nmdm5wYnd6bTZicndmYWp0NyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/K676JC9VbYvxV1S0D1/giphy.gif"; // Cute happy dance GIF
+            
+            // Remove the buttons
+            btnGroup.style.display = 'none';
+            card.classList.add('celebrate');
+        });
+    </script>
+</body>
+</html>
